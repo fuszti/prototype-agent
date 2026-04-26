@@ -1,0 +1,56 @@
+{
+  "$comment": "MCP server registry. Secrets are env vars set on the VPS, not committed.",
+  "mcpServers": {
+    "reddit": {
+      "$comment": "Reddit MCP via Composio. Auth: REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USERNAME, REDDIT_PASSWORD.",
+      "command": "npx",
+      "args": ["-y", "@composio/mcp-reddit"],
+      "env": {
+        "REDDIT_CLIENT_ID": "${REDDIT_CLIENT_ID}",
+        "REDDIT_CLIENT_SECRET": "${REDDIT_CLIENT_SECRET}",
+        "REDDIT_USERNAME": "${REDDIT_USERNAME}",
+        "REDDIT_PASSWORD": "${REDDIT_PASSWORD}"
+      }
+    },
+    "plane": {
+      "$comment": "Plane self-hosted MCP. Point at the Coolify-deployed Plane instance.",
+      "command": "npx",
+      "args": ["-y", "@makeplane/plane-mcp-server"],
+      "env": {
+        "PLANE_API_HOST": "${PLANE_API_HOST}",
+        "PLANE_API_KEY": "${PLANE_API_KEY}",
+        "PLANE_WORKSPACE_SLUG": "${PLANE_WORKSPACE_SLUG}"
+      }
+    },
+    "mem0": {
+      "$comment": "mem0 self-hosted MCP. Vector store is Qdrant (see infra/coolify/mem0.yaml).",
+      "command": "npx",
+      "args": ["-y", "@mem0/mcp-server"],
+      "env": {
+        "MEM0_API_HOST": "${MEM0_API_HOST}",
+        "MEM0_API_KEY": "${MEM0_API_KEY}"
+      }
+    },
+    "github": {
+      "$comment": "Official GitHub MCP. Repo creation + push for the dev agent.",
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/github/github-mcp-server"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+    "coolify": {
+      "$comment": "Coolify MCP (StuMason/coolify-mcp). Token-optimised; 38 tools.",
+      "command": "npx",
+      "args": ["-y", "@stumason/coolify-mcp"],
+      "env": {
+        "COOLIFY_BASE_URL": "${COOLIFY_BASE_URL}",
+        "COOLIFY_TOKEN": "${COOLIFY_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+logs/runs/
+*.log
+
+# Local secrets — never commit. Use /etc/prototype-agent/secrets.env on the VPS.
+.env
+.env.local
+secrets.env
+
+# Vendored skills (track via .gitkeep until installed)
+.claude/skills/marketing/*
+!.claude/skills/marketing/.gitkeep
+.claude/skills/code-review/*
+!.claude/skills/code-review/.gitkeep
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

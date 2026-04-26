@@ -1,0 +1,50 @@
+# mem0 namespaces. The boundary with Plane is enforced by CLAUDE.md.
+# Idea-specific facts -> Plane comments. Cross-run learnings -> mem0.
+
+namespaces:
+  scout:seen:
+    description: hashes of (subreddit, post_id) already processed; solves dedup
+    owners: [scout]
+    readers: [scout]
+    retention_runs: 720      # ~30 days at hourly cadence
+  triage:rubric:
+    description: rules learned from human approve/reject signals
+    owners: [triage, monitor]
+    readers: [triage]
+    retention_runs: null      # keep indefinitely; monitor prunes on conflict
+  research:topics:
+    description: summarised market findings keyed by topic
+    owners: [market-research]
+    readers: [market-research, gtm]
+    retention_runs: null
+  commenter:tone:
+    description: distilled tone/voice patterns from human-approved drafts
+    owners: [commenter]
+    readers: [commenter]
+    retention_runs: null
+  dev:lessons:
+    description: per-MVP post-mortems and Coolify gotchas
+    owners: [dev]
+    readers: [dev]
+    retention_runs: null
+  gtm:winning-angles:
+    description: positioning/copy that actually converted
+    owners: [gtm, monitor]
+    readers: [gtm]
+    retention_runs: null
+  monitor:thresholds:
+    description: tuned alert thresholds per agent
+    owners: [monitor]
+    readers: [monitor]
+    retention_runs: null
+  shared:glossary:
+    description: project conventions and human preferences applied by all
+    owners: [any]
+    readers: [any]
+    retention_runs: null
+
+# Every memory write must include these metadata keys.
+required_metadata: [agent, run_id, namespace]
+
+# Cap on top-k retrieval per call to bound prompt size.
+max_top_k: 8

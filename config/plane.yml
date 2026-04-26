@@ -1,0 +1,30 @@
+# Plane workspace + project + custom field IDs.
+# Fill these in once Plane is deployed and the project is created.
+# Agents read this file via Read; the Plane MCP also reads PLANE_* env vars.
+
+workspace_slug: "REPLACE_ME"
+project_id: "REPLACE_ME"
+
+# Plane workflow state IDs. Create the workflow in Plane UI to match the
+# state-machine in CLAUDE.md, then copy IDs here.
+states:
+  scouted: "REPLACE_ME"
+  triaged: "REPLACE_ME"
+  researched: "REPLACE_ME"
+  approved: "REPLACE_ME"
+  building: "REPLACE_ME"
+  deployed: "REPLACE_ME"
+  gtm: "REPLACE_ME"
+  archived: "REPLACE_ME"
+
+# Custom field IDs (created via Plane settings or API).
+custom_fields:
+  source_links: "REPLACE_ME"
+  complexity: "REPLACE_ME"
+  score: "REPLACE_ME"
+  mvp_repo: "REPLACE_ME"
+  mvp_url: "REPLACE_ME"
+  owner_agent: "REPLACE_ME"
+
+# The pinned "Ops" issue the monitor agent posts daily digests on.
+ops_issue_id: "REPLACE_ME"

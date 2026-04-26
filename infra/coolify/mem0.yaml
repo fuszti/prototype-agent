@@ -1,0 +1,53 @@
+# mem0 self-hosted reference for Coolify.
+# Postgres for relational state + Qdrant for vectors. The mem0 server speaks
+# OpenAI-compatible embeddings; we use a small local model via Ollama to keep
+# everything off the Anthropic API. Override with hosted embeddings if you
+# prefer.
+#
+# Reference: https://docs.mem0.ai/open-source/overview
+
+services:
+  mem0-db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mem0
+      POSTGRES_PASSWORD: ${MEM0_DB_PASSWORD}
+      POSTGRES_DB: mem0
+    volumes:
+      - mem0-db-data:/var/lib/postgresql/data
+
+  mem0-qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - mem0-qdrant-data:/qdrant/storage
+
+  mem0-ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - mem0-ollama-data:/root/.ollama
+    # On first start: `ollama pull nomic-embed-text` inside the container.
+
+  mem0-server:
+    image: mem0ai/mem0:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://mem0:${MEM0_DB_PASSWORD}@mem0-db/mem0
+      VECTOR_STORE_PROVIDER: qdrant
+      QDRANT_URL: http://mem0-qdrant:6333
+      EMBEDDER_PROVIDER: ollama
+      EMBEDDER_MODEL: nomic-embed-text
+      OLLAMA_BASE_URL: http://mem0-ollama:11434
+      MEM0_API_KEY: ${MEM0_API_KEY}
+    depends_on: [mem0-db, mem0-qdrant, mem0-ollama]
+    labels:
+      - coolify.managed=true
+      - coolify.proxy.host=${MEM0_DOMAIN}
+      - coolify.proxy.port=8000
+
+volumes:
+  mem0-db-data:
+  mem0-qdrant-data:
+  mem0-ollama-data:

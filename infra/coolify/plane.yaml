@@ -1,0 +1,89 @@
+# Plane self-hosted reference for Coolify.
+# Deploy on the same VPS as the orchestrator. Uses Coolify's Postgres + Redis
+# resources (preferred) or the inline ones below for a one-shot install.
+#
+# Steps in Coolify UI:
+#   1. New Resource -> "Docker Compose" -> paste this file.
+#   2. Set the env vars listed under x-plane-env below.
+#   3. Deploy. After first boot, run the database migrations as described in
+#      Plane's self-host docs.
+#
+# Reference: https://developers.plane.so/self-hosting/methods/docker-compose
+
+x-plane-env: &plane-env
+  DOMAIN_NAME: ${PLANE_DOMAIN}
+  WEB_URL: https://${PLANE_DOMAIN}
+  DEBUG: "0"
+  CORS_ALLOWED_ORIGINS: https://${PLANE_DOMAIN}
+  SECRET_KEY: ${PLANE_SECRET_KEY}
+  PGUSER: plane
+  PGPASSWORD: ${PLANE_DB_PASSWORD}
+  PGHOST: plane-db
+  PGDATABASE: plane
+  DATABASE_URL: postgresql://plane:${PLANE_DB_PASSWORD}@plane-db/plane
+  REDIS_URL: redis://plane-redis:6379/
+  USE_MINIO: "1"
+  AWS_REGION: ""
+  AWS_ACCESS_KEY_ID: access-key
+  AWS_SECRET_ACCESS_KEY: ${PLANE_MINIO_SECRET}
+  AWS_S3_ENDPOINT_URL: http://plane-minio:9000
+  AWS_S3_BUCKET_NAME: uploads
+  EMAIL_HOST: ${PLANE_SMTP_HOST:-}
+  EMAIL_HOST_USER: ${PLANE_SMTP_USER:-}
+  EMAIL_HOST_PASSWORD: ${PLANE_SMTP_PASSWORD:-}
+
+services:
+  plane-db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plane
+      POSTGRES_PASSWORD: ${PLANE_DB_PASSWORD}
+      POSTGRES_DB: plane
+    volumes:
+      - plane-db-data:/var/lib/postgresql/data
+
+  plane-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - plane-redis-data:/data
+
+  plane-minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: access-key
+      MINIO_ROOT_PASSWORD: ${PLANE_MINIO_SECRET}
+    command: server /data
+    volumes:
+      - plane-minio-data:/data
+
+  plane-api:
+    image: makeplane/plane-backend:stable
+    restart: unless-stopped
+    environment: *plane-env
+    depends_on: [plane-db, plane-redis, plane-minio]
+
+  plane-worker:
+    image: makeplane/plane-backend:stable
+    restart: unless-stopped
+    environment: *plane-env
+    command: ./bin/worker
+    depends_on: [plane-api]
+
+  plane-web:
+    image: makeplane/plane-frontend:stable
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: https://${PLANE_DOMAIN}
+    depends_on: [plane-api]
+    labels:
+      - coolify.managed=true
+      - coolify.proxy.host=${PLANE_DOMAIN}
+      - coolify.proxy.port=3000
+
+volumes:
+  plane-db-data:
+  plane-redis-data:
+  plane-minio-data:

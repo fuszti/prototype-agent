@@ -1,0 +1,23 @@
+# prototype-agent — schedule
+# Install on the VPS with: crontab infra/crontab
+# Mail goes to MAILTO; surface failures via the Slack webhook env in
+# /etc/prototype-agent/secrets.env (the monitor agent fires it).
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+
+# Hourly: mine fresh Reddit posts.
+0    * * * *  /opt/prototype-agent/scripts/run-scout.sh
+
+# Every 4 hours: triage the new Scouted issues.
+0  */4 * * *  /opt/prototype-agent/scripts/run-triage.sh
+
+# Daily 08:00: deep market research on the top Triaged issues.
+0    8 * * *  /opt/prototype-agent/scripts/run-market-research.sh
+
+# Every 30 minutes: monitor agent (health, hygiene, alerts, daily digest).
+*/30 * * * *  /opt/prototype-agent/scripts/run-monitor.sh
+
+# Mondays 10:00: GTM kits for newly Deployed MVPs.
+0   10 * * 1  /opt/prototype-agent/scripts/run-gtm.sh

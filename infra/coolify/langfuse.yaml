@@ -1,0 +1,45 @@
+# Langfuse self-hosted reference for Coolify.
+# Receives OTel traces from Claude Code (CLAUDE_CODE_ENABLE_TELEMETRY=1).
+# Set OTEL_EXPORTER_OTLP_ENDPOINT in /etc/prototype-agent/secrets.env to
+# https://${LANGFUSE_DOMAIN}/api/public/otel after this is up.
+#
+# Reference: https://langfuse.com/self-hosting/docker-compose
+
+services:
+  langfuse-db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: ${LANGFUSE_DB_PASSWORD}
+      POSTGRES_DB: langfuse
+    volumes:
+      - langfuse-db-data:/var/lib/postgresql/data
+
+  langfuse-clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    restart: unless-stopped
+    volumes:
+      - langfuse-clickhouse-data:/var/lib/clickhouse
+
+  langfuse-server:
+    image: langfuse/langfuse:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD}@langfuse-db/langfuse
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET}
+      NEXTAUTH_URL: https://${LANGFUSE_DOMAIN}
+      SALT: ${LANGFUSE_SALT}
+      CLICKHOUSE_URL: http://langfuse-clickhouse:8123
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+      TELEMETRY_ENABLED: "false"
+    depends_on: [langfuse-db, langfuse-clickhouse]
+    labels:
+      - coolify.managed=true
+      - coolify.proxy.host=${LANGFUSE_DOMAIN}
+      - coolify.proxy.port=3000
+
+volumes:
+  langfuse-db-data:
+  langfuse-clickhouse-data:

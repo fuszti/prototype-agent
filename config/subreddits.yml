@@ -1,0 +1,26 @@
+# Seed list of subreddits the scout agent monitors for SaaS pain signals.
+# Tune freely. Each entry: name, optional flair filter, optional min_score.
+subreddits:
+  - name: SaaS
+  - name: Entrepreneur
+  - name: smallbusiness
+  - name: freelance
+  - name: webdev
+  - name: indiehackers
+  - name: startups
+  - name: nocode
+    min_score: 5
+  - name: solopreneur
+  - name: marketing
+  - name: sales
+  - name: productivity
+    flair: "Question"
+  - name: ExperiencedDevs
+  - name: ChatGPTPro
+    flair: "Discussion"
+
+# How far back the scout looks each run. The cron is hourly so 2h gives overlap.
+window_hours: 2
+
+# Hard cap so a single run can't blow the token budget.
+max_posts_per_subreddit: 50

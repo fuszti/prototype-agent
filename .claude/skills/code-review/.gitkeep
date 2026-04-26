@@ -1,0 +1,2 @@
+# Vendor awesome-skills/code-review-skill here:
+#   git submodule add https://github.com/awesome-skills/code-review-skill .claude/skills/code-review

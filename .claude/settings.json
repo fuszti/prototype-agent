@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_TRACES_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_SERVICE_NAME": "prototype-agent"
+  },
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git submodule:*)",
+      "Bash(jq:*)",
+      "Bash(curl -fsSL:*)",
+      "WebSearch",
+      "WebFetch",
+      "mcp__plane__*",
+      "mcp__mem0__*",
+      "mcp__reddit__search_*",
+      "mcp__reddit__get_*",
+      "mcp__reddit__list_*",
+      "mcp__github__get_*",
+      "mcp__github__list_*",
+      "mcp__github__search_*",
+      "mcp__coolify__list_*",
+      "mcp__coolify__get_*"
+    ],
+    "ask": [
+      "mcp__reddit__create_*",
+      "mcp__reddit__post_*",
+      "mcp__reddit__reply_*",
+      "mcp__github__create_repository",
+      "mcp__github__push_files",
+      "mcp__github__create_or_update_file",
+      "mcp__coolify__create_*",
+      "mcp__coolify__deploy_*",
+      "mcp__coolify__set_*",
+      "mcp__coolify__delete_*",
+      "Bash(rm:*)",
+      "Bash(git push --force:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-use.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
